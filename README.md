@@ -19,8 +19,8 @@ opinionated choices, this is a good place to start.
   shepherd that starts PipeWire, WirePlumber, foot server, ssh-agent, Kanshi,
   and Noctalia.
 - **Kernel:** CachyOS built by Guix from source, with the BORE scheduler,
-  Clang/LLVM ThinLTO, and native x86-64 tuning. Series and release are
-  parameters, so updating the kernel is a one-line change.
+  Clang/LLVM ThinLTO, and native x86-64 tuning. Series and release choose the
+  patch set and config; `#:commit` pins the exact kernel source commit.
 - **NVIDIA:** Version-selectable nonguix driver and kernel module, built against
   the exact CachyOS kernel you configure so the two cannot drift apart. Flip
   `enable-nvidia?` to `#f` to skip the nonguix transformation and NVIDIA service
@@ -45,7 +45,7 @@ Everything machine-specific sits at the top of `configuration.scm`:
 - `enable-luks?`, `luks-partition-uuid`, `root-partition-uuid`,
   `efi-partition-uuid`
 - `kernel-arguments` (the v4l2 loopback arguments are appended automatically)
-- `kernel-cachyos #:series` / `#:release`, `enable-nvidia?`, and
+- `kernel-cachyos #:series` / `#:release` / `#:commit`, `enable-nvidia?`, and
   `nvidia-version`
 
 Derived values such as podman subuid ranges and noctalia passwordless sync users
@@ -55,7 +55,8 @@ place to edit your accounts.
 ## Layout
 
 - `configuration.scm` — the operating system definition and your machine values
-- `channels.scm` — guix, nonguix, rosenthal, mangowm, noctalia, midnight
+- `channels.scm` — Guix, nonguix, rosenthal, mangowm, noctalia, midnight,
+  CachyOS config, and CachyOS patches
 - `modules/kernel.scm` — CachyOS kernel and its matching NVIDIA module
 - `modules/nvidia.scm` — versioned driver lookup and the NVIDIA transformation
 - `modules/services.scm` — the service stack and session configuration
@@ -64,19 +65,30 @@ place to edit your accounts.
 - `modules/files.scm` — config files installed into `/etc`
 - `modules/signing-keys.scm` — nonguix substitute signing key
 - `scripts/` — shell helpers referenced by the generated programs
+- `configs/` — configuration files installed into `/etc` and `$XDG_CONFIG_HOME`
+- `wallpapers/` — bootloader wallpaper
 
 ## Getting started
 
-Pull the channels listed in `channels.scm`, then build the system:
+Pull the channels listed in `channels.scm`, then reconfigure the system:
 
 ```sh
 guix pull -C channels.scm
-guix system build configuration.scm
+guix system reconfigure configuration.scm
 ```
+
+Run these commands from the repository root; `configuration.scm` loads the
+local `modules/`.
+
+`guix pull` freezes the CachyOS config and patches, so later upstream changes do
+not silently change your system. The kernel source is pinned separately by the
+`#:commit` value in `configuration.scm`; update that value when moving to a new
+CachyOS kernel tag.
 
 The first build and installation can take a long time: the CachyOS kernel and
 its NVIDIA module are compiled from source, so a cold cache means a lot of work.
 Be patient. Later builds reuse those results and are much faster.
 
 Review the machine-specific values at the top of `configuration.scm` before
-deploying. Replace `root-partition-uuid` if you turn LUKS off.
+deploying. Replace `root-partition-uuid` if you turn LUKS off, then rerun
+`guix pull -C channels.scm` and `guix system reconfigure configuration.scm`.

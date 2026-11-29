@@ -37,4 +37,12 @@
         (introduction
          (make-channel-introduction "d97d1568954cfcbf543c9fcdfd5771e2b730ae19"
           (openpgp-fingerprint
-           "640A 2C3C E948 22D3 394B  40C3 CAFA EECA 00FF 9B1E")))))
+           "640A 2C3C E948 22D3 394B  40C3 CAFA EECA 00FF 9B1E"))))
+      (channel
+        (name 'cachyos-config)
+        (url "https://github.com/CachyOS/linux-cachyos")
+        (branch "master"))
+      (channel
+        (name 'cachyos-patches)
+        (url "https://github.com/CachyOS/kernel-patches")
+        (branch "master")))

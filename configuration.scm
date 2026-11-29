@@ -42,7 +42,8 @@
 
 (define kernel-cachyos
   (make-kernel-cachyos #:series "7.3"
-                       #:release "5-2"))
+                       #:release "5-2"
+                       #:commit "1ac42d4fa557ecd640dd7283d1be49e1ad526492"))
 
 (define kernel-arguments
   '("zswap.enabled=0" "transparent_hugepage=madvise"))
@@ -126,8 +127,8 @@
                                            (device (uuid efi-partition-uuid
                                                          'fat32))
                                            (type "vfat")) %base-file-systems)))
-                   #:nvidia-module (and enable-nvidia?
-                                         (make-nvidia-module-cachyos
-                                          kernel-cachyos
-                                          #:version nvidia-version))
+                  #:nvidia-module (and enable-nvidia?
+                                       (make-nvidia-module-cachyos
+                                        kernel-cachyos
+                                        #:version nvidia-version))
                   #:version nvidia-version)

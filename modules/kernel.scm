@@ -53,24 +53,24 @@
     "# CONFIG_ANDROID_BINDER_IPC_RUST is not set"
     "# CONFIG_RUST_OVERFLOW_CHECKS is not set"))
 
-(define* (make-kernel-cachyos #:key series release)
+(define (channel-file file)
+  (local-file (assume-valid-file-name (or (search-path %load-path file)
+                                          (error
+                                           "channel file not found in %load-path"
+                                           file)))))
+
+(define* (make-kernel-cachyos #:key series release
+                              (commit #f))
   (let* ((version (string-append series "." release))
          (source (git-checkout (url "https://github.com/CachyOS/linux")
-                               (commit (string-append "cachyos-" version))
+                               (commit (or commit
+                                           (string-append "cachyos-" version)))
                                (recursive? #t)))
-         (config-source (git-checkout (url
-                                       "https://github.com/CachyOS/linux-cachyos")
-                                      (branch "master")
-                                      (recursive? #t)))
-         (patches-source (git-checkout (url
-                                        "https://github.com/CachyOS/kernel-patches")
-                                       (branch "master")
-                                       (recursive? #t)))
-         (bore-patch (file-append patches-source "/" series
-                                  "/sched/0001-bore-cachy.patch"))
-         (dkms-clang-patch (file-append patches-source "/" series
-                                        "/misc/dkms-clang.patch"))
-         (config (file-append config-source "/linux-cachyos-bore/config"))
+         (bore-patch (channel-file (string-append series
+                                    "/sched/0001-bore-cachy.patch")))
+         (dkms-clang-patch (channel-file (string-append series
+                                          "/misc/dkms-clang.patch")))
+         (config (channel-file "linux-cachyos-bore/config"))
          (base (customize-linux #:name "linux-cachyos"
                                 #:linux linux-libre
                                 #:source source
