@@ -20,7 +20,8 @@ opinionated choices, this is a good place to start.
   and Noctalia.
 - **Kernel:** CachyOS built by Guix from source, with the BORE scheduler,
   Clang/LLVM ThinLTO, and native x86-64 tuning. Series and release choose the
-  patch set and config; `#:commit` pins the exact kernel source commit.
+  patch set and config; `#:commit` pins the exact kernel source commit, which
+  Guix resolves once per reconfigure and reuses from its Git cache.
 - **NVIDIA:** Version-selectable nonguix driver and kernel module, built against
   the exact CachyOS kernel you configure so the two cannot drift apart. Flip
   `enable-nvidia?` to `#f` to skip the nonguix transformation and NVIDIA service
@@ -57,7 +58,8 @@ place to edit your accounts.
 - `configuration.scm` — the operating system definition and your machine values
 - `channels.scm` — Guix, nonguix, rosenthal, mangowm, noctalia, midnight,
   CachyOS config, and CachyOS patches
-- `modules/kernel.scm` — CachyOS kernel and its matching NVIDIA module
+- `modules/kernel.scm` — CachyOS kernel, memoized Git source checkout, and its
+  matching NVIDIA module
 - `modules/nvidia.scm` — versioned driver lookup and the NVIDIA transformation
 - `modules/services.scm` — the service stack and session configuration
 - `modules/packages.scm` — package list and patched packages
@@ -82,8 +84,9 @@ local `modules/`.
 
 `guix pull` freezes the CachyOS config and patches, so later upstream changes do
 not silently change your system. The kernel source is pinned separately by the
-`#:commit` value in `configuration.scm`; update that value when moving to a new
-CachyOS kernel tag.
+`#:commit` value in `configuration.scm`; Guix resolves that commit once per
+reconfigure and reuses the checked-out store path. Update the commit value when
+moving to a new CachyOS kernel tag.
 
 The first build and installation can take a long time: the CachyOS kernel and
 its NVIDIA module are compiled from source, so a cold cache means a lot of work.

@@ -2,7 +2,9 @@
   #:use-module (guix gexp)
   #:use-module (guix git)
   #:use-module (guix packages)
+  #:use-module (guix store)
   #:use-module (guix utils)
+  #:use-module (ice-9 hash-table)
   #:use-module (gnu packages cpio)
   #:use-module (gnu packages compression)
   #:use-module (gnu packages gcc)
@@ -59,13 +61,36 @@
                                            "channel file not found in %load-path"
                                            file)))))
 
+(define %cachyos-checkouts
+  (make-hash-table))
+
+(define (cachyos-source commit)
+  (let ((promise (or (hash-ref %cachyos-checkouts commit)
+                     (let ((promise (delay (with-store store
+                                                       (call-with-values (lambda ()
+                                                                           (latest-repository-commit
+                                                                            store
+                                                                            "https://github.com/CachyOS/linux"
+                                                                            #:ref `
+                                                                            (tag-or-commit
+                                                                             unquote
+                                                                             commit)
+                                                                            #:recursive?
+                                                                            #t
+                                                                            #:log-port
+                                                                            (current-error-port)))
+                                                                         (lambda 
+                                                                                 (checkout
+                                                                                  _commit)
+                                                                           checkout))))))
+                       (hash-set! %cachyos-checkouts commit promise) promise))))
+    (delayed-object (force promise))))
+
 (define* (make-kernel-cachyos #:key series release
                               (commit #f))
   (let* ((version (string-append series "." release))
-         (source (git-checkout (url "https://github.com/CachyOS/linux")
-                               (commit (or commit
-                                           (string-append "cachyos-" version)))
-                               (recursive? #t)))
+         (source (cachyos-source (or commit
+                                     (string-append "cachyos-" version))))
          (bore-patch (channel-file (string-append series
                                     "/sched/0001-bore-cachy.patch")))
          (dkms-clang-patch (channel-file (string-append series
