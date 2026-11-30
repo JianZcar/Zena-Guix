@@ -116,11 +116,13 @@
                                     #:groups '("i2c"))
 
                 (service noctalia-greeter-service-type
-                         (noctalia-greeter-configuration (cursor (noctalia-greeter-cursor-configuration
+                         (noctalia-greeter-configuration (cursor (noctalia-greeter-cursor-configuration (package
+                                                                                                          adwaita-icon-theme)
                                                                   (theme
-                                                                   "adwaita")
+                                                                   "Adwaita")
 
                                                                   (size 24)))
+
                                                          (config-file (list
                                                                        greeter-conf))
                                                          (passwordless-sync-users

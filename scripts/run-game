@@ -12,6 +12,7 @@ packages=(
   bash
   coreutils
   glibc
+  nss-certs
 
   # Development
   gcc-toolchain
@@ -36,11 +37,17 @@ packages=(
   xz
   zstd
 
+  # Libraries
+  e2fsprogs
+  libgpg-error
+
   # GUI
   adwaita-icon-theme
   cage
   gtk
   gtk+
+  qtbase
+  qtwayland
   hicolor-icon-theme
   yad
   zenity
@@ -79,7 +86,7 @@ guix shell \
   --network \
   --emulate-fhs \
   --share="$HOME" \
-  --share=/tmp/.X11-unix \
+  --share=/tmp \
   --share="$XDG_RUNTIME_DIR" \
   "${gpu_args[@]}" \
   --expose=/dev/snd \
